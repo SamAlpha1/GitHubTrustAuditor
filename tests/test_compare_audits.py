@@ -51,5 +51,26 @@ class CompareAuditsTests(unittest.TestCase):
             compare_reports(report(90, [], scan_mode="account"), report(90, [], scan_mode="repository"))
 
 
+    def test_markdown_export_contains_summary_and_finding_rows(self):
+        from compare_audits import render_markdown
+
+        before = report(90, [finding("OLD_RULE", "old.py", "Old | finding")])
+        after = report(94, [finding("NEW_RULE", "new.py", "New `finding`")])
+        rendered = render_markdown(compare_reports(before, after))
+        self.assertIn("# Audit comparison: SamAlpha1", rendered)
+        self.assertIn("90 → 94 (+4)", rendered)
+        self.assertIn("New findings", rendered)
+        self.assertIn("SamAlpha1/demo", rendered)
+        self.assertIn(r"Old \\| finding", rendered)
+        self.assertIn(r"New \`finding\\`", rendered)
+
+    def test_markdown_export_handles_empty_changes(self):
+        from compare_audits import render_markdown
+
+        result = compare_reports(report(90, []), report(90, []))
+        rendered = render_markdown(result)
+        self.assertIn("## New findings\\n\\nNone.", rendered)
+        self.assertIn("## Resolved findings\\n\\nNone.", rendered)
+
 if __name__ == "__main__":
     unittest.main()
