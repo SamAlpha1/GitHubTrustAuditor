@@ -15,7 +15,7 @@ def _load_report(path: str) -> dict[str, Any]:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot read valid JSON report: {path}") from exc
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
         raise ValueError(f"unsupported report schema: {path}")
     if not isinstance(data.get("username"), str) or not data["username"].strip():
         raise ValueError(f"report has no valid username: {path}")
