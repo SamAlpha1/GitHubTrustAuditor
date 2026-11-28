@@ -95,6 +95,45 @@ def compare_reports(baseline: dict[str, Any], current: dict[str, Any]) -> dict[s
     }
 
 
+def _markdown_cell(value: Any) -> str:
+    text = str(value).replace("\r", " ").replace("\n", " ")
+    return text.replace("|", "\\|").replace("`", "\\`")
+
+
+def render_markdown(result: dict[str, Any]) -> str:
+    """Render a copy-ready Markdown comparison."""
+    score = result["score"]
+    findings = result["findings"]
+    lines = [
+        f"# Audit comparison: {_markdown_cell(result['username'])}",
+        "",
+        f"- **Scan mode:** {_markdown_cell(result['scan_mode'])}",
+        f"- **Score:** {score['baseline']} → {score['current']} ({score['delta']:+d})",
+        f"- **Findings:** {findings['baseline']} → {findings['current']}",
+        "",
+    ]
+    for label, heading in (("new", "New findings"), ("resolved", "Resolved findings")):
+        lines.extend([f"## {heading}", ""])
+        items = findings[label]
+        if not items:
+            lines.extend(["None.", ""])
+            continue
+        lines.extend([
+            "| Repository | Path | Rule | Summary | Count |",
+            "|---|---|---|---|---:|",
+        ])
+        for item in items:
+            cells = [_markdown_cell(item[key]) for key in ("repository", "path", "rule_id", "summary")]
+            lines.append("| " + " | ".join(cells) + f" | {item['count']} |")
+        lines.append("")
+    lines.extend([
+        f"> {_markdown_cell(result['note'])}",
+        "",
+        "_Generated locally by GitHub Trust Auditor. Review findings before treating this comparison as a security verdict._",
+    ])
+    return "\n".join(lines) + "\n"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Compare two GitHub Trust Auditor JSON reports.")
     parser.add_argument("baseline", help="Earlier JSON report")
@@ -112,10 +151,15 @@ def main() -> int:
         raise SystemExit(f"comparison failed: {exc}") from exc
 
     rendered = json.dumps(result, indent=2, ensure_ascii=False)
+    markdown = render_markdown(result)
+    if args.json and args.markdown:
+        raise SystemExit("choose only one of --json or --markdown")
     if args.output:
-        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+        Path(args.output).write_text(markdown if args.markdown else rendered + "\n", encoding="utf-8")
     if args.json:
         print(rendered)
+    elif args.markdown:
+        print(markdown, end="")
     else:
         score = result["score"]
         findings = result["findings"]
@@ -127,7 +171,7 @@ def main() -> int:
             for item in findings[label]:
                 print(f"  {label.upper()}: {item['repository']} {item['path']} [{item['rule_id']}] x{item['count']}")
         if args.output:
-            print(f"JSON comparison written to {args.output}")
+            print(f"Comparison written to {args.output}")
     return 0
 
 
