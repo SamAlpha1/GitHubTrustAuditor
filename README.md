@@ -167,6 +167,20 @@ python auditor.py owner/repository --fail-on high
 
 Repository-only reports focus on that repository's source, configuration, install behavior, and documentation. Account age, stars, forks, and contribution activity are intentionally excluded from its score. If a candidate text file cannot be read, the report marks coverage as partial rather than silently counting it as scanned.
 
+## Compare repeat audits
+
+Save two JSON reports from scans of the same account or repository target, then compare them locally:
+
+```bash
+python auditor.py SamAlpha1 --json baseline.json
+# Run a later scan and save it as current.json
+python auditor.py SamAlpha1 --json current.json
+python compare_audits.py baseline.json current.json
+python compare_audits.py baseline.json current.json --json --output comparison.json
+```
+
+The comparison reports score movement, newly observed findings, and findings no longer present. Finding identity uses repository, path, rule ID, and summary, so line-number-only movement does not count as a new issue. Both reports remain unchanged; comparison is local and does not upload either file.
+
 ## Safety model
 
 GitHub Trust Auditor **does not execute target repository code**. It does not install target dependencies, run target scripts, connect a wallet, sign target transactions, or request seed phrases/private wallet keys from the scanned account.
