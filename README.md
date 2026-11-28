@@ -76,6 +76,8 @@ jobs:
 Full Action documentation: [`GITHUB_ACTION.md`](GITHUB_ACTION.md)  
 Copy-ready example: [`examples/github-trust-audit.yml`](examples/github-trust-audit.yml)
 
+**Action version note:** the example above uses the published `@v1` compatibility interface. Repository-specific scans, pinned `ref` inputs, and configurable `fail-on` thresholds are available on the current `main` branch until the next versioned Action release. Use `@main` to test those newer inputs; pin a reviewed full commit SHA for production workflows.
+
 The reusable Action was smoke-tested against the public `SamAlpha1` account and verifies that JSON and HTML reports are produced.
 
 ## Why use it?
