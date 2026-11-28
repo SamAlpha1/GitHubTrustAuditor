@@ -139,6 +139,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("baseline", help="Earlier JSON report")
     parser.add_argument("current", help="Newer JSON report")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON")\n    parser.add_argument("--markdown", action="store_true", help="Print a copy-ready Markdown report")
+    parser.add_argument("--markdown", action="store_true", help="Print a copy-ready Markdown report")
     parser.add_argument("--output", help="Optional path to write the comparison JSON")
     return parser
 
