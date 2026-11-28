@@ -176,10 +176,12 @@ python auditor.py SamAlpha1 --json baseline.json
 # Run a later scan and save it as current.json
 python auditor.py SamAlpha1 --json current.json
 python compare_audits.py baseline.json current.json
+python compare_audits.py baseline.json current.json --markdown
 python compare_audits.py baseline.json current.json --json --output comparison.json
+python compare_audits.py baseline.json current.json --markdown --output comparison.md
 ```
 
-The comparison reports score movement, newly observed findings, and findings no longer present. Finding identity uses repository, path, rule ID, and summary, so line-number-only movement does not count as a new issue. Both reports remain unchanged; comparison is local and does not upload either file.
+The comparison reports score movement, newly observed findings, and findings no longer present. Use `--markdown` for a copy-ready summary with escaped table cells, or `--json` for automation; the two output modes are mutually exclusive. Finding identity uses repository, path, rule ID, and summary, so line-number-only movement does not count as a new issue. Both source reports remain unchanged; comparison is local and does not upload either file.
 
 ## Safety model
 
