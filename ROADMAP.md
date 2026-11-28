@@ -15,7 +15,7 @@ Public roadmap for high-value improvements. This roadmap reflects the current `m
 
 ## Near term
 
-- Side-by-side comparison across repeat audits.
+- [x] Local side-by-side comparison across repeat JSON audits (`compare_audits.py`), including score delta and new/resolved finding groups.
 - Expand false-positive and false-negative regression fixtures using reviewed, reproducible samples.
 - Show scan-completion percentage alongside candidate, scanned, unreadable/unavailable, and file-limit-excluded counts in terminal and HTML reports.
 - Publish a new tested Action release and keep the stable `v1` tag aligned with that release.
