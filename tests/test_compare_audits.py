@@ -61,8 +61,8 @@ class CompareAuditsTests(unittest.TestCase):
         self.assertIn("90 → 94 (+4)", rendered)
         self.assertIn("New findings", rendered)
         self.assertIn("SamAlpha1/demo", rendered)
-        self.assertIn(r"Old \\| finding", rendered)
-        self.assertIn(r"New \\`finding\\`", rendered)
+        self.assertIn(r"Old \| finding", rendered)
+        self.assertIn(r"New \`finding\`", rendered)
 
     def test_markdown_export_handles_empty_changes(self):
         from compare_audits import render_markdown
