@@ -250,19 +250,36 @@ def scan_text(repository: str, path: str, text: str) -> list[Finding]:
     if name == "package.json":
         try:
             package = json.loads(text)
-            scripts = package.get("scripts") or {}
-            for hook in ("preinstall", "postinstall", "prepare"):
-                command = str(scripts.get(hook, ""))
-                if command and SUSPICIOUS_INSTALL.search(command):
-                    findings.append(Finding("DANGEROUS_INSTALL_HOOK", "CRITICAL" if hook in {"preinstall", "postinstall"} else "HIGH", "install-execution", repository, path, 1, f"{hook} script downloads or executes external/dynamic content", _redact(command), "high"))
-            deps: dict[str, object] = {}
-            deps.update(package.get("dependencies") or {})
-            deps.update(package.get("devDependencies") or {})
-            for dep_name, spec in list(deps.items())[:500]:
-                if isinstance(spec, str) and re.match(r"^(?:git\+|https?://|github:)", spec):
-                    findings.append(Finding("REMOTE_CODE_DEPENDENCY", "MEDIUM", "dependency", repository, path, 1, f"Dependency {dep_name!r} installs directly from a remote URL/VCS source", f"{dep_name}: [REMOTE SPEC]", "high"))
         except json.JSONDecodeError:
+            package = None
             findings.append(Finding("INVALID_PACKAGE_JSON", "LOW", "hygiene", repository, path, 1, "package.json is not valid JSON", "", "high"))
+
+        if package is not None:
+            if not isinstance(package, dict):
+                findings.append(Finding("INVALID_PACKAGE_MANIFEST", "LOW", "hygiene", repository, path, 1, "package.json root must be a JSON object", "", "high"))
+            else:
+                scripts = package.get("scripts", {})
+                if scripts is None:
+                    scripts = {}
+                if not isinstance(scripts, dict):
+                    findings.append(Finding("INVALID_PACKAGE_MANIFEST", "LOW", "hygiene", repository, path, 1, "package.json scripts must be an object", "", "high"))
+                    scripts = {}
+                for hook in ("preinstall", "postinstall", "prepare"):
+                    command = scripts.get(hook, "")
+                    if isinstance(command, str) and command and SUSPICIOUS_INSTALL.search(command):
+                        findings.append(Finding("DANGEROUS_INSTALL_HOOK", "CRITICAL" if hook in {"preinstall", "postinstall"} else "HIGH", "install-execution", repository, path, 1, f"{hook} script downloads or executes external/dynamic content", _redact(command), "high"))
+                deps: dict[str, object] = {}
+                for field in ("dependencies", "devDependencies"):
+                    section = package.get(field, {})
+                    if section is None:
+                        continue
+                    if not isinstance(section, dict):
+                        findings.append(Finding("INVALID_PACKAGE_MANIFEST", "LOW", "hygiene", repository, path, 1, f"package.json {field} must be an object", "", "high"))
+                        continue
+                    deps.update(section)
+                for dep_name, spec in list(deps.items())[:500]:
+                    if isinstance(spec, str) and re.match(r"^(?:git\+|https?://|github:)", spec):
+                        findings.append(Finding("REMOTE_CODE_DEPENDENCY", "MEDIUM", "dependency", repository, path, 1, f"Dependency {dep_name!r} installs directly from a remote URL/VCS source", f"{dep_name}: [REMOTE SPEC]", "high"))
 
     if name in {"requirements.txt", "requirements-dev.txt"}:
         for index, raw in enumerate(text.splitlines(), 1):
