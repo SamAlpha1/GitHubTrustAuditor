@@ -30,7 +30,8 @@ jobs:
               yaml.safe_load(path.read_text(encoding="utf-8"))
           print(f"Validated {len(files)} YAML files")
           PY
-      - run: python -m compileall -q auditor.py web_server.py trust_auditor
+      - run: python -m compileall -q auditor.py compare_audits.py web_server.py trust_auditor
+      - run: python compare_audits.py --help
       - run: python -m pytest -q
       - run: python auditor.py --help
       - run: python web_server.py --help
